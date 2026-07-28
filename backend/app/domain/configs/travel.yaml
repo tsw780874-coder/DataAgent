@@ -1,0 +1,31 @@
+domain_name: travel
+display_name: 旅游分析
+description: 目的地、出行需求、价格、客流与用户评价分析。
+status: placeholder
+keywords:
+  - 旅游
+  - 出行
+  - 酒店
+  - 景区
+  - 航班
+  - 客流
+metrics:
+  - name: visitor_count
+    description: 游客量
+data_sources:
+  - web_search
+  - api
+  - database
+analysis_types:
+  - trend
+  - comparison
+  - forecast
+  - sentiment
+business_rules:
+  - 旅游分析必须标注时间、地区与数据来源限制。
+workflow_name: universal_domain_analysis
+analysis_template:
+  name: travel_analysis_template
+  goal: 复用通用分析能力完成旅游趋势、价格与客流分析。
+  steps: []
+  required_metrics: []

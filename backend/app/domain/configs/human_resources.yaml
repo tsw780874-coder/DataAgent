@@ -1,0 +1,29 @@
+domain_name: human_resources
+display_name: 人力资源
+description: 招聘、绩效、组织、离职与人效指标分析。
+status: placeholder
+keywords:
+  - 人力
+  - HR
+  - 招聘
+  - 绩效
+  - 离职
+  - 人效
+metrics:
+  - name: turnover_rate
+    description: 离职率
+data_sources:
+  - database
+  - file
+analysis_types:
+  - trend
+  - comparison
+  - root_cause
+business_rules:
+  - 人力资源分析必须避免输出个人敏感信息。
+workflow_name: universal_domain_analysis
+analysis_template:
+  name: human_resources_analysis_template
+  goal: 复用通用分析能力完成人力资源指标与组织诊断分析。
+  steps: []
+  required_metrics: []

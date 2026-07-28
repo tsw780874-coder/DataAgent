@@ -1,0 +1,21 @@
+provider_id: baidu_finance_rank
+display_name: 百度财经榜
+domain: finance
+source_type: hot_rank
+description: 获取百度财经相关热榜数据。
+enabled: true
+auth:
+  type: query
+  params:
+    key:
+      env: DATAAGENT_FREEAPI_BAIDU_FINANCE_KEY
+request:
+  method: GET
+  url: https://cn.apihz.cn/api/xinwen/baiducj.php
+response:
+  items_path: data
+  fields:
+    title: query
+    url: url
+    source: "'百度财经榜'"
+    snippet: desc

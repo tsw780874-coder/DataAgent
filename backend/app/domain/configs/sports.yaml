@@ -1,0 +1,29 @@
+domain_name: sports
+display_name: 体育分析
+description: 赛事、球队、运动员表现与舆情热度分析。
+status: placeholder
+keywords:
+  - 体育
+  - 比赛
+  - 球队
+  - 运动员
+  - 赛事
+metrics:
+  - name: win_rate
+    description: 胜率
+data_sources:
+  - sports_api
+  - web_search
+  - database
+analysis_types:
+  - trend
+  - comparison
+  - sentiment
+business_rules:
+  - 体育分析必须说明赛事范围与统计周期。
+workflow_name: universal_domain_analysis
+analysis_template:
+  name: sports_analysis_template
+  goal: 复用通用分析能力完成体育表现与热点分析。
+  steps: []
+  required_metrics: []

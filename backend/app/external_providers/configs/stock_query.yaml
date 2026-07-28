@@ -1,0 +1,25 @@
+provider_id: stock_query
+display_name: 股票查询
+domain: finance
+source_type: finance_data
+description: 股票代码/名称查询实时行情数据。
+enabled: true
+auth:
+  type: query
+  params:
+    key:
+      env: DATAAGENT_FREEAPI_STOCK_QUERY_KEY
+request:
+  method: GET
+  url: http://zhouxunwang.cn/data/
+  query_params:
+    id: "15"
+    key:
+      env: DATAAGENT_FREEAPI_STOCK_QUERY_KEY
+response:
+  items_path: data
+  fields:
+    title: name
+    url: "'http://zhouxunwang.cn/data/?id=15'"
+    source: "'股票查询'"
+    snippet: price

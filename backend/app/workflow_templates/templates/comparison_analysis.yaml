@@ -1,0 +1,22 @@
+template_name: comparison_analysis
+description: 通用对比分析 Workflow 模板。
+intent: comparison_analysis
+required_analysis_skills:
+  - comparison
+pipeline:
+  - step_id: domain.route
+    component: DomainRouter
+  - step_id: intent.analyze
+    component: IntentAnalyzer
+  - step_id: data_source.select
+    component: DataSourceRegistry
+  - step_id: data.retrieve
+    component: DataConnectorLayer
+  - step_id: analysis_skill.select
+    component: AnalysisSkillEngine
+  - step_id: analysis.execute
+    component: AnalysisSkillEngine
+  - step_id: visualization.generate
+    component: ChartTool
+  - step_id: report.generate
+    component: ReportAgent

@@ -1,0 +1,198 @@
+version: 1
+metrics:
+  - name: sales_revenue
+    domain: enterprise_operations
+    label: 销售收入
+    aliases:
+      - 销售额
+      - 营收
+      - revenue
+      - sales
+    description: 企业在指定期间内确认的销售收入金额
+    source_table: sales_daily
+    source_column: revenue
+    calculation:
+      expression: SUM(revenue)
+      aggregation: sum
+      filters: []
+  - name: order_count
+    domain: enterprise_operations
+    label: 订单数量
+    aliases:
+      - 订单数
+      - orders
+    description: 企业在指定期间内产生的订单总量
+    source_table: sales_daily
+    source_column: orders
+    calculation:
+      expression: SUM(orders)
+      aggregation: sum
+      filters: []
+  # ── finance domain ──────────────────────────────────────────────
+  - name: close_price
+    domain: financial_economics
+    label: 收盘价
+    aliases:
+      - 股价
+      - 收盘价格
+      - stock_price
+      - close
+    description: 股票或指数在交易日结束时的收盘价格
+    source_table: stock_daily
+    source_column: close_price
+    calculation:
+      expression: LAST(close_price)
+      aggregation: last
+      filters: []
+  - name: price_change_pct
+    domain: financial_economics
+    label: 涨跌幅
+    aliases:
+      - 涨跌百分比
+      - 变动率
+      - change_pct
+      - return
+    description: 当前交易日相对前一交易日的涨跌百分比
+    source_table: stock_daily
+    source_column: change_pct
+    calculation:
+      expression: AVG(change_pct)
+      aggregation: avg
+      filters: []
+  - name: trading_volume
+    domain: financial_economics
+    label: 成交量
+    aliases:
+      - 交易量
+      - 成交额
+      - volume
+      - turnover
+    description: 股票或指数的日成交量
+    source_table: stock_daily
+    source_column: volume
+    calculation:
+      expression: SUM(volume)
+      aggregation: sum
+      filters: []
+  - name: exchange_rate
+    domain: financial_economics
+    label: 汇率
+    aliases:
+      - 实时汇率
+      - 外汇
+      - 汇率值
+      - fx_rate
+    description: 两种货币之间的实时兑换比率
+    source_table: exchange_rate
+    source_column: rate
+    calculation:
+      expression: LAST(rate)
+      aggregation: last
+      filters: []
+  # ── gaming domain ───────────────────────────────────────────────
+  - name: dau
+    domain: gaming
+    label: 日活跃用户
+    aliases:
+      - 日活
+      - 每日活跃
+      - Daily Active Users
+      - DAU
+    description: 每日登录并参与游戏的独立用户数
+    source_table: game_metrics_daily
+    source_column: dau
+    calculation:
+      expression: AVG(dau)
+      aggregation: avg
+      filters: []
+  - name: game_revenue
+    domain: gaming
+    label: 游戏流水
+    aliases:
+      - 游戏收入
+      - 流水
+      - 营收
+      - game_revenue
+    description: 游戏在指定期间内产生的总收入
+    source_table: game_metrics_daily
+    source_column: revenue
+    calculation:
+      expression: SUM(revenue)
+      aggregation: sum
+      filters: []
+  - name: retention_rate
+    domain: gaming
+    label: 留存率
+    aliases:
+      - 留存
+      - 次留
+      - retention
+      - retention_rate
+    description: 新增用户在注册后第N天仍活跃的比例
+    source_table: game_metrics_daily
+    source_column: retention_rate
+    calculation:
+      expression: AVG(retention_rate)
+      aggregation: avg
+      filters: []
+  - name: game_popularity_index
+    domain: gaming
+    label: 游戏热度
+    aliases:
+      - 热度
+      - 人气
+      - popularity
+      - hot_index
+    description: 基于搜索量、讨论量、下载量等综合计算的热度指数
+    source_table: game_metrics_daily
+    source_column: popularity_index
+    calculation:
+      expression: AVG(popularity_index)
+      aggregation: avg
+      filters: []
+  # ── entertainment domain ────────────────────────────────────────
+  - name: entertainment_popularity
+    domain: public_sentiment
+    label: 热度指数
+    aliases:
+      - 热度
+      - 人气指数
+      - popularity
+      - hot_score
+    description: 娱乐话题在各平台的热度综合评分
+    source_table: entertainment_hot
+    source_column: popularity_index
+    calculation:
+      expression: AVG(popularity_index)
+      aggregation: avg
+      filters: []
+  - name: sentiment_score
+    domain: public_sentiment
+    label: 舆情情感分
+    aliases:
+      - 情感评分
+      - 口碑
+      - sentiment
+      - 正负面
+    description: 基于 NLP 分析的舆情情感倾向评分(-1负面到1正面)
+    source_table: entertainment_hot
+    source_column: sentiment_score
+    calculation:
+      expression: AVG(sentiment_score)
+      aggregation: avg
+      filters: []
+  - name: topic_mention_count
+    domain: public_sentiment
+    label: 提及次数
+    aliases:
+      - 讨论量
+      - 话题量
+      - mentions
+      - discussion_count
+    description: 话题在各平台被提及和讨论的次数
+    source_table: entertainment_hot
+    source_column: mention_count
+    calculation:
+      expression: SUM(mention_count)
+      aggregation: sum
+      filters: []

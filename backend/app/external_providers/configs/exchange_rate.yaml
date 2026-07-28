@@ -1,0 +1,23 @@
+provider_id: exchange_rate
+display_name: 实时汇率
+domain: finance
+source_type: finance_data
+description: 查询当前实时汇率列表。
+enabled: true
+auth:
+  type: query
+  params:
+    app_id:
+      env: DATAAGENT_MXNZP_APP_ID
+    app_secret:
+      env: DATAAGENT_MXNZP_APP_SECRET
+request:
+  method: GET
+  url: https://www.mxnzp.com/api/exchange_rate/list
+response:
+  items_path: data
+  fields:
+    title: name
+    url: "'https://www.mxnzp.com/api/exchange_rate/list'"
+    source: "'实时汇率'"
+    snippet: rate

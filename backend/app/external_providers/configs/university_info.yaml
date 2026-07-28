@@ -1,0 +1,25 @@
+provider_id: university_info
+display_name: 大学信息
+domain: education
+source_type: entity_lookup
+description: 按大学名称查询高校基础信息。
+enabled: true
+auth:
+  type: query
+  params:
+    key:
+      env: DATAAGENT_UNIVERSITY_API_KEY
+request:
+  method: GET
+  url: https://api.52vmy.cn/api/query/daxue
+  query_params:
+    daxue: "{{parameters.university}}"
+response:
+  items_path: data
+  fields:
+    title: name
+    url: "'https://api.52vmy.cn/api/query/daxue'"
+    source: "'大学信息'"
+    snippet: intro
+    address: address
+    founding: founding

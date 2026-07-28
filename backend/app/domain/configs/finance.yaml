@@ -1,0 +1,66 @@
+domain_name: finance
+display_name: 金融分析
+description: 股票、宏观经济、市场风险与金融指标分析。
+status: active
+keywords:
+  - 金融
+  - 股票
+  - 股价
+  - 指数
+  - 宏观
+  - 利率
+  - 汇率
+  - 新能源股票
+  - 基金
+  - 期货
+  - 债券
+  - A股
+  - 港股
+  - 美股
+metrics:
+  - name: close_price
+    description: 收盘价
+    source_column: close_price
+  - name: price_change_pct
+    description: 涨跌幅百分比
+    source_column: change_pct
+  - name: volume
+    description: 成交量
+    source_column: volume
+  - name: volatility
+    description: 波动率
+    source_column: volatility
+  - name: exchange_rate
+    description: 实时汇率
+    source_column: rate
+data_sources:
+  - stock_api
+  - database
+  - file
+  - news_search
+  - web_search
+analysis_types:
+  - trend
+  - comparison
+  - forecast
+  - anomaly
+business_rules:
+  - 金融分析输出必须标注非投资建议。
+  - 股票和基金数据仅供参考，不构成投资建议。
+  - SQL 只读约束：禁止生成任何修改数据的查询。
+workflow_name: universal_domain_analysis
+analysis_template:
+  name: finance_analysis_template
+  goal: 通过通用分析能力完成金融趋势、对比、预测与风险识别。
+  steps:
+    - intent.parse
+    - schema.inspect
+    - analysis.plan
+    - sql.generate
+    - sql.execute
+    - python.analyze
+    - chart.generate
+    - report.generate
+  required_metrics:
+    - close_price
+    - price_change_pct

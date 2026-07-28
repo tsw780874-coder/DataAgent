@@ -1,0 +1,18 @@
+provider_id: bilibili_hot
+display_name: B站热搜
+domain: entertainment
+source_type: hot_rank
+description: 获取 B 站热门搜索和话题排行。
+enabled: true
+auth:
+  type: none
+request:
+  method: GET
+  url: https://v.api.aa1.cn/api/bilibili-rs/
+response:
+  items_path: data
+  fields:
+    title: title
+    url: link
+    source: "'Bilibili'"
+    snippet: heat

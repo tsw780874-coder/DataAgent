@@ -1,0 +1,130 @@
+domain_name: gaming
+display_name: 游戏分析
+description: 游戏热度、流水、留存、活跃、版本活动、玩家反馈与市场趋势分析。
+status: active
+keywords:
+  - 游戏
+  - 手游
+  - 端游
+  - 热门游戏
+  - 火热游戏
+  - 流水
+  - 留存
+  - 活跃
+  - 玩家
+  - 版本
+  - Steam
+  - TapTap
+  - 电竞
+  - 赛事
+  - 王者荣耀
+  - 原神
+  - 崩坏
+  - 星穹铁道
+  - 和平精英
+  - 英雄联盟
+  - LOL
+  - DNF
+  - 魔兽世界
+  - 绝地求生
+  - PUBG
+  - 永劫无间
+  - 逆水寒
+  - 梦幻西游
+  - 阴阳师
+  - 明日方舟
+  - 无畏契约
+  - 金铲铲之战
+  - 地平线
+  - 第五人格
+  - 绝区零
+  - 我的世界
+  - Apex
+  - 燕云十六声
+  - 三角洲行动
+  - 黑神话
+  - 悟空
+  - 艾尔登法环
+  - 侠盗猎车手
+  - GTA5
+  - 荒野大镖客
+  - 塞尔达传说
+  - 旷野之息
+  - 帕鲁世界
+  - Palworld
+  - 绝地潜兵
+  - CS2
+  - 反恐精英
+  - DOTA2
+  - 暗区突围
+  - 部落冲突
+  - 皇室战争
+  - 罗布乐思
+  - Roblox
+  - 赛博朋克
+  - 只狼
+  - 影逝二度
+  - 巫师3
+  - 狂猎
+  - 动物森友会
+  - 星露谷物语
+  - 穿越火线
+  - 黎明杀机
+  - 空洞骑士
+  - 杀戮尖塔
+  - 堡垒之夜
+  - 生化危机
+  - 派对
+metrics:
+  - name: popularity_index
+    description: 游戏热度指数
+    source_column: popularity_index
+  - name: dau
+    description: 日活跃用户数
+    source_column: dau
+  - name: revenue
+    description: 游戏流水收入
+    source_column: revenue
+  - name: retention_rate
+    description: 次留/7留/30留
+    source_column: retention_rate
+  - name: download_rank
+    description: 下载排名
+    source_column: download_rank
+  - name: new_users
+    description: 新增用户数
+    source_column: new_users
+data_sources:
+  - database
+  - file
+  - web_search
+  - news_search
+  - api
+analysis_types:
+  - trend
+  - comparison
+  - root_cause
+  - anomaly
+  - sentiment
+  - ranking
+business_rules:
+  - 热门游戏和热度类结论必须带来源引用。
+  - 游戏经营分析必须说明版本、活动、渠道等上下文。
+  - 玩家反馈情感分析需标注样本量和置信度。
+workflow_name: universal_domain_analysis
+analysis_template:
+  name: gaming_analysis_template
+  goal: 复用通用分析能力完成游戏经营、市场趋势与玩家反馈分析。
+  steps:
+    - intent.parse
+    - schema.inspect
+    - analysis.plan
+    - sql.generate
+    - sql.execute
+    - python.analyze
+    - chart.generate
+    - report.generate
+  required_metrics:
+    - dau
+    - revenue
+    - retention_rate

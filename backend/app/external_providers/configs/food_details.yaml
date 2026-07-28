@@ -1,0 +1,25 @@
+provider_id: food_details
+display_name: 食物详情
+domain: healthcare
+source_type: entity_lookup
+description: 按食物名称查询热量与营养成分详情。
+enabled: true
+auth:
+  type: query
+  params:
+    app_id:
+      env: DATAAGENT_MXNZP_APP_ID
+    app_secret:
+      env: DATAAGENT_MXNZP_APP_SECRET
+request:
+  method: GET
+  url: https://www.mxnzp.com/api/food_heat/food/details
+  query_params:
+    keyword: "{{query}}"
+response:
+  items_path: data
+  fields:
+    title: name
+    url: "'https://www.mxnzp.com/api/food_heat/food/details'"
+    source: "'食物详情'"
+    snippet: heat

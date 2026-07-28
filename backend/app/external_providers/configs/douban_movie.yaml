@@ -1,0 +1,20 @@
+provider_id: douban_movie
+display_name: 豆瓣影视
+domain: entertainment
+source_type: media_search
+description: 豆瓣电影电视剧信息查询，支持搜索和详情。
+enabled: true
+auth:
+  type: none
+request:
+  method: GET
+  url: https://movie.querydata.org/api
+  query_params:
+    q: "{{query}}"
+response:
+  items_path: data
+  fields:
+    title: title
+    url: "'https://movie.querydata.org/api'"
+    source: "'豆瓣影视'"
+    snippet: description

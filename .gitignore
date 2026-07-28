@@ -1,0 +1,27 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+__pycache__/
+*.py[cod]
+backend/data/*.sqlite3
+backend/data/*.sqlite3-*
+data/*.sqlite3*
+
+# Virtual environments
+.venv/
+**/.venv/
+
+# DuckDB
+*.duckdb
+*.duckdb.wal
+
+# Python packaging
+*.egg-info/
+
+# Claude Code
+.claude/

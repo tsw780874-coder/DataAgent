@@ -1,0 +1,32 @@
+domain_name: technology
+display_name: 科技与新能源
+description: 人工智能、新能源、汽车、半导体等科技产业趋势分析。
+status: placeholder
+keywords:
+  - 科技
+  - AI
+  - 人工智能
+  - 大模型
+  - 新能源
+  - 汽车
+  - 半导体
+metrics:
+  - name: market_attention
+    description: 市场关注度
+data_sources:
+  - news_search
+  - web_search
+  - database
+analysis_types:
+  - trend
+  - comparison
+  - forecast
+  - sentiment
+business_rules:
+  - 技术趋势结论必须区分事实、推断与预测。
+workflow_name: universal_domain_analysis
+analysis_template:
+  name: technology_analysis_template
+  goal: 复用通用分析能力完成科技行业趋势、竞争与预测分析。
+  steps: []
+  required_metrics: []

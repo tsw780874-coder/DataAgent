@@ -1,0 +1,22 @@
+template_name: root_cause_analysis
+description: 通用原因分析 Workflow 模板。
+intent: root_cause_analysis
+required_analysis_skills:
+  - root_cause
+pipeline:
+  - step_id: domain.route
+    component: DomainRouter
+  - step_id: intent.analyze
+    component: IntentAnalyzer
+  - step_id: data_source.select
+    component: DataSourceRegistry
+  - step_id: data.retrieve
+    component: DataConnectorLayer
+  - step_id: analysis_skill.select
+    component: AnalysisSkillEngine
+  - step_id: analysis.execute
+    component: AnalysisSkillEngine
+  - step_id: visualization.generate
+    component: ChartTool
+  - step_id: report.generate
+    component: ReportAgent

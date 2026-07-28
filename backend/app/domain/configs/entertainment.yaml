@@ -1,0 +1,61 @@
+domain_name: entertainment
+display_name: 娱乐热点
+description: 娱乐人物、作品、事件热度与舆情变化分析。
+status: active
+keywords:
+  - 娱乐
+  - 明星
+  - 热度
+  - 舆情
+  - 电影
+  - 综艺
+  - 音乐
+  - 热搜
+  - 话题
+  - 八卦
+  - 影视
+  - 综艺节目
+  - 演唱会
+metrics:
+  - name: popularity_index
+    description: 热度指数
+    source_column: popularity_index
+  - name: sentiment_score
+    description: 舆情情感评分(-1到1)
+    source_column: sentiment_score
+  - name: mention_count
+    description: 提及/讨论次数
+    source_column: mention_count
+  - name: topic_rank
+    description: 话题排名
+    source_column: topic_rank
+data_sources:
+  - news_search
+  - web_search
+  - vector
+  - api
+analysis_types:
+  - trend
+  - sentiment
+  - comparison
+  - ranking
+business_rules:
+  - 舆情分析必须区分公开信息与模型推断。
+  - 热点结论必须带来源引用。
+  - 人物相关分析需遵守隐私边界，仅使用公开数据。
+workflow_name: universal_domain_analysis
+analysis_template:
+  name: entertainment_analysis_template
+  goal: 复用通用分析能力完成娱乐热点趋势和情绪分析。
+  steps:
+    - intent.parse
+    - schema.inspect
+    - analysis.plan
+    - sql.generate
+    - sql.execute
+    - python.analyze
+    - chart.generate
+    - report.generate
+  required_metrics:
+    - popularity_index
+    - sentiment_score

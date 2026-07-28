@@ -1,0 +1,30 @@
+domain_name: education
+display_name: 教育分析
+description: 学习路径、教学效果、课程数据与教育运营分析。
+status: placeholder
+keywords:
+  - 教育
+  - 学习
+  - 课程
+  - 学生
+  - 成绩
+  - 培训
+metrics:
+  - name: completion_rate
+    description: 完课率
+data_sources:
+  - database
+  - file
+  - vector
+analysis_types:
+  - trend
+  - comparison
+  - root_cause
+business_rules:
+  - 学习建议必须基于用户授权数据与明确目标。
+workflow_name: universal_domain_analysis
+analysis_template:
+  name: education_analysis_template
+  goal: 复用通用分析能力完成教育数据分析与学习建议生成。
+  steps: []
+  required_metrics: []

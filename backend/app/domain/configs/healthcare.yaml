@@ -1,0 +1,34 @@
+domain_name: healthcare
+display_name: 医疗科研
+description: 医疗科研文献、疾病研究趋势、药物、临床研究与指标对比分析。
+status: placeholder
+keywords:
+  - 医疗
+  - 疾病
+  - 研究
+  - 文献
+  - 临床
+  - 药物
+  - 糖尿病
+  - 癌症
+metrics:
+  - name: publication_count
+    description: 文献数量
+data_sources:
+  - vector
+  - web_search
+  - database
+analysis_types:
+  - trend
+  - comparison
+  - forecast
+  - summarization
+business_rules:
+  - 医疗科研分析不得替代专业医疗建议。
+  - 医疗科研结论必须带来源引用。
+workflow_name: universal_domain_analysis
+analysis_template:
+  name: healthcare_analysis_template
+  goal: 复用通用分析能力完成医疗科研趋势、文献摘要与对比分析。
+  steps: []
+  required_metrics: []

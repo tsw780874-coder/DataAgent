@@ -1,0 +1,124 @@
+version: 1
+tables:
+  - name: sales_daily
+    domain: enterprise_operations
+    description: 企业经营销售日粒度事实表
+    columns:
+      - name: date
+        data_type: date
+        description: 业务日期
+      - name: revenue
+        data_type: numeric
+        description: 销售收入金额
+      - name: orders
+        data_type: integer
+        description: 订单数量
+      - name: marketing_spend
+        data_type: numeric
+        description: 营销投入金额
+  # ── finance domain ──────────────────────────────────────────────
+  - name: stock_daily
+    domain: financial_economics
+    description: 股票/指数日线行情数据
+    columns:
+      - name: date
+        data_type: date
+        description: 交易日期
+      - name: symbol
+        data_type: varchar
+        description: 股票代码
+      - name: name
+        data_type: varchar
+        description: 股票名称
+      - name: open_price
+        data_type: numeric
+        description: 开盘价
+      - name: close_price
+        data_type: numeric
+        description: 收盘价
+      - name: high_price
+        data_type: numeric
+        description: 最高价
+      - name: low_price
+        data_type: numeric
+        description: 最低价
+      - name: volume
+        data_type: numeric
+        description: 成交量
+      - name: change_pct
+        data_type: numeric
+        description: 涨跌幅百分比
+  - name: exchange_rate
+    domain: financial_economics
+    description: 实时汇率数据
+    columns:
+      - name: date
+        data_type: date
+        description: 日期
+      - name: currency_pair
+        data_type: varchar
+        description: 货币对(如USD/CNY)
+      - name: rate
+        data_type: numeric
+        description: 汇率值
+      - name: change_pct
+        data_type: numeric
+        description: 日变动百分比
+  # ── gaming domain ───────────────────────────────────────────────
+  - name: game_metrics_daily
+    domain: gaming
+    description: 游戏核心运营指标日粒度数据
+    columns:
+      - name: date
+        data_type: date
+        description: 统计日期
+      - name: game_name
+        data_type: varchar
+        description: 游戏名称
+      - name: dau
+        data_type: integer
+        description: 日活跃用户数
+      - name: revenue
+        data_type: numeric
+        description: 日流水收入(元)
+      - name: retention_rate
+        data_type: numeric
+        description: 次日留存率
+      - name: new_users
+        data_type: integer
+        description: 新增用户数
+      - name: active_users
+        data_type: integer
+        description: 活跃用户总数
+      - name: popularity_index
+        data_type: numeric
+        description: 热度综合指数
+      - name: avg_session_minutes
+        data_type: numeric
+        description: 平均在线时长(分钟)
+  # ── entertainment domain ────────────────────────────────────────
+  - name: entertainment_hot
+    domain: public_sentiment
+    description: 娱乐话题热度与舆情追踪数据
+    columns:
+      - name: date
+        data_type: date
+        description: 统计日期
+      - name: topic
+        data_type: varchar
+        description: 话题名称
+      - name: platform
+        data_type: varchar
+        description: 来源平台(微博/抖音/B站等)
+      - name: popularity_index
+        data_type: numeric
+        description: 热度指数
+      - name: sentiment_score
+        data_type: numeric
+        description: 情感评分(-1负面到1正面)
+      - name: mention_count
+        data_type: integer
+        description: 提及次数
+      - name: topic_rank
+        data_type: integer
+        description: 话题排名

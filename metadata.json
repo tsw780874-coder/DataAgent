@@ -1,0 +1,6 @@
+{
+  "name": "UDIA - Universal Decision Intelligence Agent",
+  "description": "Swiss Design minimalism meets high-productivity Decision Intelligence platform inspired by Loeven Morcel & Google AI Studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,46 @@
+template_name: trend_analysis
+description: 通用趋势分析 Workflow 模板。
+intent: trend_analysis
+required_analysis_skills:
+  - trend
+pipeline:
+  - step_id: domain.route
+    component: DomainRouter
+    description: 根据用户问题识别领域和子领域。
+    inputs: [user_query]
+    outputs: [domain_intent]
+  - step_id: intent.analyze
+    component: IntentAnalyzer
+    description: 将自然语言问题转换为结构化分析意图。
+    inputs: [user_query, domain_intent]
+    outputs: [analysis_intent]
+  - step_id: data_source.select
+    component: DataSourceRegistry
+    description: 根据领域配置和用户权限选择真实数据源。
+    inputs: [domain_intent, analysis_intent]
+    outputs: [selected_data_source]
+  - step_id: data.retrieve
+    component: DataConnectorLayer
+    description: 通过数据连接层读取真实数据。
+    inputs: [selected_data_source, analysis_intent]
+    outputs: [analysis_frame]
+  - step_id: analysis_skill.select
+    component: AnalysisSkillEngine
+    description: 选择趋势分析能力。
+    inputs: [analysis_intent, domain_intent]
+    outputs: [selected_skills]
+  - step_id: analysis.execute
+    component: AnalysisSkillEngine
+    description: 执行趋势分析。
+    inputs: [analysis_frame, selected_skills]
+    outputs: [analysis_results]
+  - step_id: visualization.generate
+    component: ChartTool
+    description: 基于分析结果生成图表配置。
+    inputs: [analysis_results]
+    outputs: [chart_config]
+  - step_id: report.generate
+    component: ReportAgent
+    description: 生成结构化分析报告。
+    inputs: [analysis_results, chart_config]
+    outputs: [report]

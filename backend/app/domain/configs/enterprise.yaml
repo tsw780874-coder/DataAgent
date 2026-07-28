@@ -1,0 +1,47 @@
+domain_name: enterprise
+display_name: 企业经营
+description: 面向销售、订单、客户、收入、成本、利润等企业经营数据的分析能力。
+status: active
+keywords:
+  - 企业
+  - 经营
+  - 销售
+  - 收入
+  - 订单
+  - 客户
+  - 成本
+  - 利润
+metrics:
+  - name: sales_revenue
+    description: 销售收入
+    source_column: revenue
+  - name: order_count
+    description: 订单数量
+    source_column: orders
+data_sources:
+  - database
+  - file
+analysis_types:
+  - trend
+  - comparison
+  - root_cause
+  - anomaly
+business_rules:
+  - 所有经营分析必须基于已连接的真实数据源。
+  - 指标口径必须优先通过 Semantic Layer 解析。
+workflow_name: enterprise_data_analysis
+analysis_template:
+  name: enterprise_analysis_template
+  goal: 基于真实企业经营数据完成问题理解、SQL 查询、统计分析、图表与报告生成。
+  steps:
+    - intent.parse
+    - schema.inspect
+    - analysis.plan
+    - sql.generate
+    - sql.execute
+    - python.analyze
+    - chart.generate
+    - report.generate
+  required_metrics:
+    - sales_revenue
+    - order_count

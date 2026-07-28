@@ -1,0 +1,24 @@
+provider_id: future_weather
+display_name: 未来天气
+domain: travel
+source_type: weather
+description: 按城市查询未来天气。
+enabled: true
+auth:
+  type: query
+  params:
+    app_id:
+      env: DATAAGENT_MXNZP_APP_ID
+    app_secret:
+      env: DATAAGENT_MXNZP_APP_SECRET
+request:
+  method: GET
+  url: https://www.mxnzp.com/api/weather/forecast/{{parameters.city}}
+response:
+  items_path: data.forecasts
+  fields:
+    title: date
+    url: "'https://www.mxnzp.com/api/weather/forecast'"
+    source: "'未来天气'"
+    snippet: weather
+    temperature: temperature

@@ -1,0 +1,24 @@
+provider_id: baidu_ocr
+display_name: 通用文字识别
+domain: general
+source_type: ocr
+description: 百度 OCR 通用文字识别，支持图片 URL 或 Base64 输入。
+enabled: true
+auth:
+  type: query
+  params:
+    access_token: "{{_access_token}}"
+request:
+  method: POST
+  url: https://aip.baidubce.com/rest/2.0/ocr/v1/general_basic
+  query_params:
+    access_token: "{{_access_token}}"
+  body:
+    url: "{{parameters.image_url}}"
+response:
+  items_path: words_result
+  fields:
+    title: words
+    url: "'https://aip.baidubce.com/rest/2.0/ocr/v1/general_basic'"
+    source: "'百度OCR'"
+    snippet: words

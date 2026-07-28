@@ -1,0 +1,23 @@
+provider_id: fund_data
+display_name: 基金数据
+domain: finance
+source_type: finance_data
+description: 查询公募基金基本信息与净值数据。
+enabled: true
+auth:
+  type: query
+  params:
+    appkey:
+      env: DATAAGENT_FREEAPI_FUND_APPKEY
+request:
+  method: GET
+  url: https://way.jd.com/smyt/MUTUAL_FUND_INFO
+  query_params:
+    keyword: "{{query}}"
+response:
+  items_path: result
+  fields:
+    title: name
+    url: "'https://way.jd.com/smyt/MUTUAL_FUND_INFO'"
+    source: "'基金数据'"
+    snippet: code

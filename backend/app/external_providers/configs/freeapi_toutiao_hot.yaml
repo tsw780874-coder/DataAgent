@@ -1,0 +1,18 @@
+provider_id: freeapi_toutiao_hot
+display_name: 今日头条热点
+domain: entertainment
+source_type: hot_rank
+description: 无 Key 公共热点源，用作国内热点 fallback。
+enabled: true
+auth:
+  type: none
+request:
+  method: GET
+  url: https://tenapi.cn/v2/toutiaohotnew
+response:
+  items_path: data
+  fields:
+    title: name
+    url: url
+    source: "'今日头条热点'"
+    snippet: desc

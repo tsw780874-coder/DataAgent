@@ -1,0 +1,24 @@
+provider_id: medical_graph
+display_name: 医疗图谱
+domain: healthcare
+source_type: knowledge_graph
+description: 根据疾病、症状关键词查询医疗图谱信息。
+enabled: true
+auth:
+  type: query
+  params:
+    api: "60"
+    key:
+      env: DATAAGENT_MEDICAL_GRAPH_API_KEY
+request:
+  method: GET
+  url: https://api.a20safe.com/api.php
+  query_params:
+    keyword: "{{query}}"
+response:
+  items_path: data
+  fields:
+    title: entity
+    url: "'https://api.a20safe.com/api.php'"
+    source: "'医疗图谱'"
+    snippet: desc

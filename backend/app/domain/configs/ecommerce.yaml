@@ -1,0 +1,31 @@
+domain_name: ecommerce
+display_name: 电商分析
+description: 商品、订单、转化、复购、渠道与营销效果分析。
+status: placeholder
+keywords:
+  - 电商
+  - 商品
+  - 订单
+  - 转化
+  - 复购
+  - 营销
+metrics:
+  - name: conversion_rate
+    description: 转化率
+data_sources:
+  - database
+  - file
+  - api
+analysis_types:
+  - trend
+  - comparison
+  - root_cause
+  - anomaly
+business_rules:
+  - 电商分析必须明确渠道、活动与时间范围。
+workflow_name: universal_domain_analysis
+analysis_template:
+  name: ecommerce_analysis_template
+  goal: 复用通用分析能力完成电商经营与营销分析。
+  steps: []
+  required_metrics: []

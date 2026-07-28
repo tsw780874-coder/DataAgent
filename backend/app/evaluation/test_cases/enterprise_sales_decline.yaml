@@ -1,0 +1,15 @@
+id: enterprise_sales_decline
+question: Analyze sales decline reasons this year
+expected_sql_contains:
+  - select
+  - sales_daily
+  - revenue
+expected_tool_sequence:
+  - sql.generate
+  - sql.execute
+  - python.analyze
+  - chart.generate
+  - report.generate
+expected_answer_terms:
+  - sales
+  - revenue

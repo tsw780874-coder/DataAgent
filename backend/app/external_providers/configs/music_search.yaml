@@ -1,0 +1,21 @@
+provider_id: music_search
+display_name: 音乐聚合搜索
+domain: entertainment
+source_type: media_search
+description: 多平台音乐聚合搜索。
+enabled: true
+auth:
+  type: none
+request:
+  method: GET
+  url: https://jkyapi.top/API/yyjhss.php
+  query_params:
+    msg: "{{query}}"
+    n: "{{limit}}"
+response:
+  items_path: data
+  fields:
+    title: name
+    url: url
+    source: "'音乐聚合'"
+    snippet: artist

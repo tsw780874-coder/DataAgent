@@ -1,0 +1,20 @@
+provider_id: jd_product_price
+display_name: 京东商品价格
+domain: ecommerce
+source_type: price_query
+description: 京东商品价格查询，按 SKU ID 批量获取。
+enabled: true
+auth:
+  type: none
+request:
+  method: GET
+  url: https://p.3.cn/prices/mgets
+  query_params:
+    skuIds: "{{parameters.sku_ids}}"
+response:
+  items_path: ""
+  fields:
+    title: id
+    url: "'https://p.3.cn/prices/mgets'"
+    source: "'京东商品'"
+    snippet: p

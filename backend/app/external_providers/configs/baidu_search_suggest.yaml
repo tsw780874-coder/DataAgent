@@ -1,0 +1,21 @@
+provider_id: baidu_search_suggest
+display_name: 百度搜索关键字
+domain: general
+source_type: web_search
+description: 百度搜索关键词实时联想建议。
+enabled: true
+auth:
+  type: none
+request:
+  method: GET
+  url: http://suggestion.baidu.com/su
+  query_params:
+    wd: "{{query}}"
+    cb: ""
+response:
+  items_path: s
+  fields:
+    title: "."
+    url: "."
+    source: "'百度搜索'"
+    snippet: "."

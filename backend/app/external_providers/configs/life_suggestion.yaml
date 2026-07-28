@@ -1,0 +1,25 @@
+provider_id: life_suggestion
+display_name: 生活指数
+domain: travel
+source_type: life_index
+description: 获取指定城市生活指数，如洗车、穿衣、感冒、运动、旅行、紫外线等。
+enabled: true
+auth:
+  type: query
+  params:
+    key:
+      env: DATAAGENT_SENIVERSE_LIFE_API_KEY
+request:
+  method: GET
+  url: https://api.seniverse.com/v3/life/suggestion.json
+  query_params:
+    location: "{{parameters.location}}"
+    language: zh-Hans
+    unit: c
+response:
+  items_path: results
+  fields:
+    title: location.name
+    url: "'https://api.seniverse.com/v3/life/suggestion.json'"
+    source: "'生活指数'"
+    snippet: suggestion.car_washing.brief

@@ -1,0 +1,21 @@
+provider_id: taobao_search_suggest
+display_name: 淘宝关键字
+domain: ecommerce
+source_type: web_search
+description: 淘宝搜索关键词实时联想建议。
+enabled: true
+auth:
+  type: none
+request:
+  method: GET
+  url: https://suggest.taobao.com/sug
+  query_params:
+    code: utf-8
+    q: "{{query}}"
+response:
+  items_path: result
+  fields:
+    title: "'.'"
+    url: "'.'"
+    source: "'淘宝搜索'"
+    snippet: "'.'"

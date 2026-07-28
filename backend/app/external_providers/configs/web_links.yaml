@@ -1,0 +1,25 @@
+provider_id: web_links
+display_name: 网页所有链接
+domain: general
+source_type: web_crawler
+description: 提取指定网页中的所有链接和资源。
+enabled: true
+auth:
+  type: query
+  params:
+    id:
+      env: DATAAGENT_WEB_LINKS_ID
+    key:
+      env: DATAAGENT_WEB_LINKS_KEY
+request:
+  method: GET
+  url: https://cn.apihz.cn/api/wangzhan/getres.php
+  query_params:
+    url: "{{parameters.url}}"
+response:
+  items_path: data
+  fields:
+    title: url
+    url: url
+    source: "'网页链接'"
+    snippet: type
