@@ -690,18 +690,3 @@ DataAgent 已具备完整 MVP 骨架和多项真实链路，但距离企业生�
 - 企业级数据权限策略与字段脱敏策略。
 
 ---
-
-## 18. 适合展示的项目关键词
-
-- Universal Data Analyst Agent
-- Agent + Harness + Workflow + Durable + Loop
-- Multi-Level Retrieval
-- Domain Router
-- Semantic Layer
-- Text-to-SQL
-- SQL Audit
-- RAG / Milvus
-- Model Gateway
-- SSE Streaming
-- Observability
-- Evaluation
