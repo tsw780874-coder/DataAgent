@@ -336,7 +336,7 @@ class SearchProviderRouter:
             if self.config.get("alapi_hot_rank_api_key"):
                 providers.append(_provider("alapi_hot_rank", self.config))
 
-        if _contains_chinese(query) and self.config.get("baidu_qianfan_api_key"):
+        if _contains_chinese(query) and _config_key(self.config, "baidu_qianfan"):
             providers.append(_provider("baidu_qianfan", self.config))
         if self.config.get("brave_api_key"):
             providers.append(_provider("brave", self.config))
@@ -449,12 +449,25 @@ def _extract_tianapi_rows(data: dict[str, Any]) -> list[Any]:
 def _provider(provider_name: str, config: dict[str, Any]) -> OnlineSearchProvider:
     provider_config = dict(config)
     provider_config["provider"] = provider_name
-    provider_config["api_key"] = provider_config.get("api_key") or provider_config.get(f"{provider_name}_api_key") or ""
+    provider_config["api_key"] = _config_key(provider_config, provider_name) or provider_config.get("api_key") or ""
     if provider_name == "brave":
-        provider_config["api_key"] = provider_config.get("api_key") or provider_config.get("brave_api_key") or ""
+        provider_config["api_key"] = _config_key(provider_config, "brave") or provider_config.get("api_key") or ""
     if provider_name == "tavily":
-        provider_config["api_key"] = provider_config.get("api_key") or provider_config.get("tavily_api_key") or ""
+        provider_config["api_key"] = _config_key(provider_config, "tavily") or provider_config.get("api_key") or ""
     return build_search_provider(provider_config)
+
+
+def _config_key(config: dict[str, Any], provider_name: str) -> str:
+    candidates = [f"{provider_name}_api_key"]
+    if provider_name == "baidu_qianfan":
+        candidates.append("baidu_qianfan_search_api_key")
+    if provider_name == "brave":
+        candidates.append("brave_search_api_key")
+    for key in candidates:
+        value = config.get(key)
+        if value:
+            return str(value)
+    return ""
 
 
 def _first_list(data: dict[str, Any], keys: list[str]) -> list[Any]:

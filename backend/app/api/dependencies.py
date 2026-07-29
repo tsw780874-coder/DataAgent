@@ -54,8 +54,9 @@ def _get_access_control() -> DataSourceAccessControl:
 
 
 @lru_cache
-def _get_file_whitelist() -> FilePathWhitelist:
-    return FilePathWhitelist()
+def _get_file_whitelist(allowed_roots: str) -> FilePathWhitelist:
+    roots = [item.strip() for item in allowed_roots.split(",") if item.strip()]
+    return FilePathWhitelist(roots)
 
 
 def get_audit_log() -> AuditLogChain:
@@ -68,6 +69,6 @@ def get_access_control() -> DataSourceAccessControl:
     return _get_access_control()
 
 
-def get_file_whitelist() -> FilePathWhitelist:
+def get_file_whitelist(settings: Settings = Depends(get_settings)) -> FilePathWhitelist:
     """File path whitelist for data source access (singleton per process)."""
-    return _get_file_whitelist()
+    return _get_file_whitelist(settings.file_import_allowed_roots)

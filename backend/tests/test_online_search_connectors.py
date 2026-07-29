@@ -6,7 +6,7 @@ import pytest
 
 from app.data.connectors import DataRetrievalRequest, DataSourceCandidate, DataConnectorRegistry
 from app.data.connectors.news_search import NewsSearchConnector
-from app.data.connectors.online_schemas import OnlineSearchRequest, OnlineSearchResult
+from app.data.connectors.online_schemas import OnlineSearchRequest, OnlineSearchResponse, OnlineSearchResult
 from app.data.connectors.search_providers import (
     AlapiHotRankProvider,
     BaiduQianfanSearchProvider,
@@ -302,6 +302,82 @@ def test_search_provider_router_uses_baidu_for_chinese_general_queries() -> None
     provider = router.select_provider(OnlineSearchRequest(query="新能源汽车行业趋势"))
 
     assert isinstance(provider, BaiduQianfanSearchProvider)
+
+
+def test_search_provider_router_accepts_frontend_baidu_search_key_name() -> None:
+    router = SearchProviderRouter(
+        {
+            "baidu_qianfan_search_api_key": "baidu-key",
+        }
+    )
+
+    providers = router.select_providers(OnlineSearchRequest(query="当前最火的游戏"))
+
+    assert any(isinstance(provider, BaiduQianfanSearchProvider) for provider in providers)
+
+
+def test_auto_search_skips_results_without_urls_when_citations_are_required(monkeypatch: pytest.MonkeyPatch) -> None:
+    class FakeProvider:
+        def __init__(self, response: OnlineSearchResponse) -> None:
+            self.response = response
+
+        async def search(self, _: OnlineSearchRequest) -> OnlineSearchResponse:
+            return self.response
+
+    no_citation_provider = FakeProvider(
+        OnlineSearchResponse(
+            query="当前最火的游戏",
+            results=[
+                OnlineSearchResult(
+                    title="无引用热榜结果",
+                    url="",
+                    source="hot-rank",
+                    snippet="只有标题，没有可核验来源。",
+                )
+            ],
+            freshness_days=7,
+            provider="tianapi_hot_rank",
+        )
+    )
+    cited_provider = FakeProvider(
+        OnlineSearchResponse(
+            query="当前最火的游戏",
+            results=[
+                OnlineSearchResult(
+                    title="可核验游戏趋势",
+                    url="https://example.cn/games/trending",
+                    source="example.cn",
+                    snippet="包含真实来源链接。",
+                )
+            ],
+            freshness_days=7,
+            provider="baidu_qianfan",
+        )
+    )
+    monkeypatch.setattr(
+        SearchProviderRouter,
+        "select_providers",
+        lambda *_: [no_citation_provider, cited_provider],
+    )
+    connector = WebSearchConnector(
+        DataSourceCandidate(
+            source_id="online_search_default",
+            name="Online Search",
+            source_type="web_search",
+            connector_type="web_search",
+            config={
+                "provider": "auto",
+                "baidu_qianfan_api_key": "test-key",
+                "require_citations": True,
+            },
+        )
+    )
+
+    result = asyncio.run(connector.retrieve(DataRetrievalRequest(query="当前最火的游戏", limit=5)))
+
+    assert result.row_count == 1
+    assert result.frame.iloc[0]["provider"] == "baidu_qianfan"
+    assert result.frame.iloc[0]["url"] == "https://example.cn/games/trending"
 
 
 def test_web_search_connector_uses_provider_router_to_return_dataframe() -> None:

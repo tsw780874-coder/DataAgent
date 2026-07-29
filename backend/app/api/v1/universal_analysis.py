@@ -220,6 +220,110 @@ async def run_universal_analysis(
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
 
+    return _serialize_universal_result(result)
+
+
+@router.post("/run/stream")
+async def stream_universal_analysis(
+    request: RunUniversalAnalysisRequest,
+    current_user: UserRead = Depends(get_current_user),
+    datasource_service: DataSourceService = Depends(get_datasource_service),
+    settings: Settings = Depends(get_settings),
+) -> StreamingResponse:
+    """Run universal analysis with SSE progress events.
+
+    Events: ``domain_routed`` → ``data_retrieved`` → ``analysis_complete`` → ``result``
+    """
+    async def event_generator():
+        try:
+            async for event in _run_universal_analysis_events(
+                request=request,
+                current_user=current_user,
+                datasource_service=datasource_service,
+                settings=settings,
+            ):
+                yield event
+        except HTTPException as exc:
+            yield _sse_event("error", {"message": str(exc.detail), "status": exc.status_code})
+        except (NotImplementedError, ValueError) as exc:
+            yield _sse_event("error", {"message": str(exc)})
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+
+async def _run_universal_analysis_events(
+    *,
+    request: RunUniversalAnalysisRequest,
+    current_user: UserRead,
+    datasource_service: DataSourceService,
+    settings: Settings,
+):
+    domain_intent = UniversalAnalysisOrchestrator.with_default_components().domain_router.route(request.question)
+    yield _sse_event(
+        "domain_routed",
+        {
+            "domain": domain_intent.domain,
+            "intent": getattr(domain_intent, "intent", "unknown"),
+        },
+    )
+
+    if request.allow_online_search and not request.datasource_id:
+        result = await _run_online_search_analysis(request, current_user=current_user, settings=settings)
+    else:
+        if not request.datasource_id:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="datasource_id is required")
+
+        record = datasource_service.get(
+            datasource_id=request.datasource_id,
+            user_id=current_user.id,
+            is_admin=current_user.role == "ADMIN",
+        )
+        candidate = DataSourceCandidate.from_datasource_record(record)
+        if request.sql:
+            datasource = datasource_service.runtime_datasource(
+                datasource_id=record.id,
+                user_id=current_user.id,
+                is_admin=current_user.role == "ADMIN",
+            )
+            schema = await datasource.inspect_schema()
+            audit = SqlPlanAuditor().assert_allowed(sql=request.sql, schema=schema)
+            sql = audit.sanitized_sql
+        else:
+            sql = request.sql
+        retrieval_request = DataRetrievalRequest(sql=sql, table_name=request.table_name, limit=request.limit)
+
+        yield _sse_event(
+            "data_retrieved",
+            {
+                "source_id": candidate.source_id,
+                "connector_type": candidate.connector_type,
+            },
+        )
+
+        result = await UniversalAnalysisOrchestrator.with_default_components().run(
+            UniversalAnalysisRequest(
+                question=request.question,
+                data_sources=[candidate],
+                retrieval_request=retrieval_request,
+                metric_column=request.metric_column,
+                time_column=request.time_column,
+                dimension_column=request.dimension_column,
+            )
+        )
+        yield _sse_event(
+            "analysis_complete",
+            {
+                "row_count": result.data.row_count,
+                "skills_used": [getattr(item, "skill_name", "unknown") for item in result.analysis_results],
+            },
+        )
+
+    yield _sse_event("result", _serialize_universal_result(result))
+
+
+def _serialize_universal_result(result: Any) -> dict[str, Any]:
+    if isinstance(result, dict):
+        return result
     return {
         "question": result.question,
         "domain_intent": _to_plain(result.domain_intent),
@@ -240,93 +344,6 @@ async def run_universal_analysis(
         "report": _to_plain(result.report),
         "trace": _to_plain(result.trace),
     }
-
-
-@router.post("/run/stream")
-async def stream_universal_analysis(
-    request: RunUniversalAnalysisRequest,
-    current_user: UserRead = Depends(get_current_user),
-    datasource_service: DataSourceService = Depends(get_datasource_service),
-    settings: Settings = Depends(get_settings),
-) -> StreamingResponse:
-    """Run universal analysis with SSE progress events.
-
-    Events: ``domain_routed`` → ``data_retrieved`` → ``analysis_complete`` → ``result``
-    """
-    async def event_generator():
-        # 1) Emit routing event
-        domain_intent = UniversalAnalysisOrchestrator.with_default_components().domain_router.route(request.question)
-        yield _sse_event("domain_routed", {
-            "domain": domain_intent.domain,
-            "intent": getattr(domain_intent, "intent", "unknown"),
-        })
-
-        # 2) Run the analysis (same logic as /run endpoint)
-        if request.allow_online_search and not request.datasource_id:
-            result = await _run_online_search_analysis(request, current_user=current_user, settings=settings)
-        else:
-            if not request.datasource_id:
-                yield _sse_event("error", {"message": "datasource_id is required"})
-                return
-
-            record = datasource_service.get(
-                datasource_id=request.datasource_id,
-                user_id=current_user.id,
-                is_admin=current_user.role == "ADMIN",
-            )
-            candidate = DataSourceCandidate.from_datasource_record(record)
-            try:
-                if request.sql:
-                    datasource = datasource_service.runtime_datasource(
-                        datasource_id=record.id,
-                        user_id=current_user.id,
-                        is_admin=current_user.role == "ADMIN",
-                    )
-                    schema = await datasource.inspect_schema()
-                    audit = SqlPlanAuditor().assert_allowed(sql=request.sql, schema=schema)
-                    sql = audit.sanitized_sql
-                else:
-                    sql = request.sql
-                retrieval_request = DataRetrievalRequest(sql=sql, table_name=request.table_name, limit=request.limit)
-
-                yield _sse_event("data_retrieved", {
-                    "source_id": candidate.source_id,
-                    "connector_type": candidate.connector_type,
-                })
-
-                result = await UniversalAnalysisOrchestrator.with_default_components().run(
-                    UniversalAnalysisRequest(
-                        question=request.question,
-                        data_sources=[candidate],
-                        retrieval_request=retrieval_request,
-                        metric_column=request.metric_column,
-                        time_column=request.time_column,
-                        dimension_column=request.dimension_column,
-                    )
-                )
-
-                yield _sse_event("analysis_complete", {
-                    "row_count": result.data.row_count,
-                    "skills_used": [getattr(r, "skill", "unknown") for r in result.analysis_results],
-                })
-
-            except NotImplementedError as exc:
-                yield _sse_event("error", {"message": str(exc)})
-                return
-            except ValueError as exc:
-                yield _sse_event("error", {"message": str(exc)})
-                return
-
-        # 3) Emit final result
-        yield _sse_event("result", {
-            "question": result.get("question", request.question),
-            "data": result.get("data", {}),
-            "analysis_results": result.get("analysis_results", []),
-            "chart": result.get("chart"),
-            "report": result.get("report"),
-        })
-
-    return StreamingResponse(event_generator(), media_type="text/event-stream")
 
 
 def _sse_event(event: str, data: Any) -> str:
@@ -533,5 +550,4 @@ def _to_plain(value: Any) -> Any:
     if hasattr(value, "value"):
         return value.value
     return value
-
 

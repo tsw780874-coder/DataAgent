@@ -14,6 +14,32 @@ export class ApiError extends Error {
   }
 }
 
+export function formatApiErrorDetail(payload: unknown, fallback: string): string {
+  if (typeof payload === 'string') return payload;
+  if (!payload || typeof payload !== 'object') return fallback;
+
+  const record = payload as Record<string, unknown>;
+  const detail = record.detail;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .map((item) => {
+        if (typeof item === 'string') return item;
+        if (!item || typeof item !== 'object') return '';
+        const error = item as Record<string, unknown>;
+        const loc = Array.isArray(error.loc) ? error.loc.map(String).join('.') : '';
+        const msg = typeof error.msg === 'string' ? error.msg : '';
+        if (loc && msg) return `${loc}: ${msg}`;
+        return msg || loc;
+      })
+      .filter(Boolean);
+    if (messages.length > 0) return messages.join('; ');
+  }
+
+  if (typeof record.message === 'string') return record.message;
+  return fallback;
+}
+
 type RequestOptions = RequestInit & {
   skipAuth?: boolean;
   skipRefresh?: boolean;
@@ -39,7 +65,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       const retryResponse = await executeRequest(path, { ...options, skipRefresh: true });
       const retryPayload = await parseResponse(retryResponse);
       if (!retryResponse.ok) {
-        throw new ApiError(`API request failed: ${retryResponse.status}`, retryResponse.status, retryPayload);
+        throw new ApiError(formatApiErrorDetail(retryPayload, `API request failed: ${retryResponse.status}`), retryResponse.status, retryPayload);
       }
       return retryPayload as T;
     }
@@ -49,7 +75,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     if (response.status === 401) {
       authStorage.clear();
     }
-    throw new ApiError(`API request failed: ${response.status}`, response.status, payload);
+    throw new ApiError(formatApiErrorDetail(payload, `API request failed: ${response.status}`), response.status, payload);
   }
 
   return payload as T;

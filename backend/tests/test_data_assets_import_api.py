@@ -78,6 +78,7 @@ def _client_with_admin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple
     get_settings.cache_clear()
     monkeypatch.setenv("DATAAGENT_AUTH_DATABASE_PATH", str(tmp_path / "auth.sqlite3"))
     monkeypatch.setenv("DATAAGENT_APP_STATE_DATABASE_PATH", str(tmp_path / "state.sqlite3"))
+    monkeypatch.setenv("DATAAGENT_FILE_IMPORT_ALLOWED_ROOTS", str(tmp_path))
     monkeypatch.setenv("DATAAGENT_JWT_SECRET", "test-secret-for-data-asset-api")
     monkeypatch.setenv("DATAAGENT_BOOTSTRAP_ADMIN_USERNAME", "assetadmin")
     monkeypatch.setenv("DATAAGENT_BOOTSTRAP_ADMIN_EMAIL", "assetadmin@example.com")
@@ -103,6 +104,24 @@ def test_data_asset_import_api_supports_admin_import(tmp_path: Path, monkeypatch
     assert payload["status"] == "success"
     assert payload["assets_found"] == 1
     assert payload["assets"][0]["domain"] == "finance"
+
+
+def test_data_asset_import_api_rejects_path_outside_allowed_roots(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    outside_root = tmp_path.parent / f"{tmp_path.name}-outside-data-assets"
+    _write_dataset(outside_root, domain="finance")
+    client, token = _client_with_admin(tmp_path, monkeypatch)
+
+    response = client.post(
+        "/api/v1/data-assets/import",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"source_path": str(outside_root), "domains": ["finance"]},
+    )
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Data asset import path is outside allowed roots"
 
 
 # ── T-06: DataAsset → DuckDB query endpoint ──────────────────────────────

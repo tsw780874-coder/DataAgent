@@ -63,6 +63,11 @@ class OnlineSearchConnectorBase(DataConnector):
                 errors.append(str(exc))
                 continue
             if response.results:
+                if search_request.require_citations and not any(
+                    str(result.url or "").strip() for result in response.results
+                ):
+                    errors.append(f"{response.provider} returned results without citations")
+                    continue
                 return response
             errors.append(f"{response.provider} returned 0 results")
         if errors:

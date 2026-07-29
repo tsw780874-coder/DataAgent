@@ -13,7 +13,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { agentApi, AgentTaskEvent, AgentTaskResult, AgentTaskStatus } from '../api/agentApi';
-import { ApiError } from '../api/apiClient';
+import { ApiError, formatApiErrorDetail } from '../api/apiClient';
 import { BackendChatMessage, BackendChatSession, chatApi } from '../api/chatApi';
 import { BackendDataSource, datasourceApi } from '../api/datasourceApi';
 import { OnlineSearchConfig, onlineSearchApi } from '../api/onlineSearchApi';
@@ -25,6 +25,13 @@ import {
 } from '../api/universalAnalysisApi';
 
 type AnalysisMode = 'universal_workflow' | 'agent_runtime';
+
+const CHAT_MESSAGE_CONTENT_LIMIT = 50000;
+const CHAT_REPORT_SOFT_LIMIT = 46000;
+const REPORT_CITATION_LIMIT = 15;
+const REPORT_CHART_ROW_LIMIT = 8;
+const REPORT_TEXT_FIELD_LIMIT = 500;
+const REPORT_SECTION_BODY_LIMIT = 6000;
 
 const statusLabels: Record<AgentTaskStatus, string> = {
   queued: '任务已创建',
@@ -141,13 +148,53 @@ ${plan.sql_plan.sql}
 请检查 SQL Plan。确认无误后，点击右侧“确认执行 SQL Plan”。`;
 }
 
-function buildUniversalReportMarkdownV2(result: UniversalAnalysisResult): string {
+function truncateText(value: unknown, maxLength = REPORT_TEXT_FIELD_LIMIT): string {
+  const text = String(value ?? '');
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength)}...`;
+}
+
+function compactValue(value: unknown): unknown {
+  if (typeof value === 'string') return truncateText(value);
+  if (Array.isArray(value)) return value.slice(0, REPORT_CHART_ROW_LIMIT).map(compactValue);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, compactValue(item)]),
+    );
+  }
+  return value;
+}
+
+function compactChartForChat(chart: Record<string, unknown>): Record<string, unknown> {
+  const compact = { ...chart };
+  if (Array.isArray(compact.data)) {
+    const rows = compact.data as unknown[];
+    compact.data = rows.slice(0, REPORT_CHART_ROW_LIMIT).map(compactValue);
+    if (rows.length > REPORT_CHART_ROW_LIMIT) {
+      compact.data_truncated_count = rows.length - REPORT_CHART_ROW_LIMIT;
+    }
+  }
+  return compact;
+}
+
+function fitChatContent(markdown: string): string {
+  if (markdown.length <= CHAT_MESSAGE_CONTENT_LIMIT) return markdown;
+  return `${markdown.slice(0, CHAT_REPORT_SOFT_LIMIT)}
+
+### 内容截断
+报告正文过长，已保留核心结论、前 ${REPORT_CITATION_LIMIT} 条引用和图表预览。完整执行链路请查看 Trace / Report Center。`;
+}
+
+export function buildUniversalReportMarkdownV2(result: UniversalAnalysisResult): string {
   const analysis = result.analysis_results
-    .map((item) => `### ${item.skill_name}\n\`\`\`json\n${JSON.stringify(item.summary, null, 2)}\n\`\`\``)
+    .map((item) => `### ${item.skill_name}\n\`\`\`json\n${JSON.stringify(compactValue(item.summary), null, 2)}\n\`\`\``)
     .join('\n\n');
   const trace = result.trace.steps.map((step, index) => `${index + 1}. ${step.name} / ${step.status}`).join('\n');
-  const sections = result.report.sections.map((section) => `### ${section.heading}\n${section.body}`).join('\n\n');
+  const sections = result.report.sections
+    .map((section) => `### ${section.heading}\n${truncateText(section.body, REPORT_SECTION_BODY_LIMIT)}`)
+    .join('\n\n');
   const citations = (result.citations || [])
+    .slice(0, REPORT_CITATION_LIMIT)
     .map((item, index) => `${index + 1}. [${item.title}](${item.url}) / ${item.source}${item.published_at ? ` / ${item.published_at}` : ''}`)
     .join('\n');
   const retrievalSources = Object.values(result.retrieval_summary?.sources || {})
@@ -170,9 +217,13 @@ ${retrievalSources ? `#### Sources\n${retrievalSources}\n` : ''}
 ${retrievalFailures ? `#### Degraded Sources\n${retrievalFailures}\n` : ''}`
     : '';
 
-  return `## ${result.report.title}
+  const citationFooter = (result.citations || []).length > REPORT_CITATION_LIMIT
+    ? `\n\n已显示前 ${REPORT_CITATION_LIMIT} 条引用，共 ${(result.citations || []).length} 条。`
+    : '';
 
-${result.report.summary}
+  return fitChatContent(`## ${result.report.title}
+
+${truncateText(result.report.summary, 3000)}
 
 ### Universal Workflow
 - domain=${result.domain_intent.domain}
@@ -193,15 +244,15 @@ ${analysis}
 
 ### Chart Config
 \`\`\`json
-${JSON.stringify(result.chart, null, 2)}
+${JSON.stringify(compactChartForChat(result.chart), null, 2)}
 \`\`\`
 
-${citations ? `### Citations\n${citations}\n` : ''}
+${citations ? `### Citations\n${citations}${citationFooter}\n` : ''}
 
 ### Trace
 ${trace}
 
-${sections}`;
+${sections}`);
 }
 
 export const AIChat: React.FC = () => {
@@ -337,9 +388,7 @@ export const AIChat: React.FC = () => {
       if (err instanceof TypeError && err.message === 'Failed to fetch') {
         setError('无法连接到后端服务。请确认 FastAPI 后端已在端口 8000 启动。\n\n启动命令：cd backend && uv run uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000');
       } else if (err instanceof ApiError) {
-        const detail = typeof err.payload === 'object' && err.payload !== null && 'detail' in (err.payload as Record<string, unknown>)
-          ? String((err.payload as Record<string, unknown>).detail)
-          : String(err.message);
+        const detail = formatApiErrorDetail(err.payload, err.message);
         if (err.status === 501) {
           setError(`分析功能暂不可用：${detail}`);
         } else {
@@ -419,8 +468,7 @@ export const AIChat: React.FC = () => {
     } catch (err) {
       console.error('Execute SQL plan failed:', err);
       const detail = err instanceof ApiError
-        ? (typeof err.payload === 'object' && err.payload !== null && 'detail' in (err.payload as Record<string, unknown>)
-          ? String((err.payload as Record<string, unknown>).detail) : err.message)
+        ? formatApiErrorDetail(err.payload, err.message)
         : (err instanceof Error ? err.message : String(err));
       setError(`SQL Plan 执行失败：${detail}`);
     } finally {

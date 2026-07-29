@@ -1,4 +1,5 @@
-import { apiRequest } from './apiClient';
+import { ApiError, apiRequest, formatApiErrorDetail } from './apiClient';
+import { authStorage } from '../auth/storage';
 
 export interface UniversalAnalysisRunRequest {
   question: string;
@@ -236,22 +237,31 @@ export const universalAnalysisApi = {
     onError?: (error: Error) => void,
   ): AbortController {
     const controller = new AbortController();
-    const token = localStorage.getItem('accessToken') || '';
+    const token = authStorage.readTokens()?.accessToken;
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+    };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
 
     fetch('/api/v1/universal-analysis/run/stream', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-        Accept: 'text/event-stream',
-      },
+      headers,
       body: JSON.stringify(request),
       signal: controller.signal,
     })
       .then(async (response) => {
         if (!response.ok) {
           const text = await response.text();
-          throw new Error(text || `HTTP ${response.status}`);
+          let payload: unknown = text;
+          try {
+            payload = text ? JSON.parse(text) : null;
+          } catch {
+            payload = text;
+          }
+          throw new ApiError(formatApiErrorDetail(payload, `HTTP ${response.status}`), response.status, payload);
         }
         const reader = response.body?.getReader();
         if (!reader) throw new Error('No response body');

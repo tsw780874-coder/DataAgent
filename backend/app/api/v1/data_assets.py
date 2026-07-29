@@ -3,8 +3,10 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.api.v1.auth import get_current_user
+from app.api.dependencies import get_file_whitelist
 from app.auth.schemas import UserRead
 from app.data_assets import DataAssetImportRequest, DataAssetService, get_default_data_asset_service
+from app.security.file_whitelist import FilePathWhitelist
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/data-assets", tags=["data-assets"])
@@ -19,8 +21,14 @@ def import_data_assets(
     request: DataAssetImportRequest,
     current_user: UserRead = Depends(get_current_user),
     service: DataAssetService = Depends(get_default_data_asset_service),
+    file_whitelist: FilePathWhitelist = Depends(get_file_whitelist),
 ) -> dict:
     _require_admin(current_user)
+    if not file_whitelist.is_allowed(request.source_path):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Data asset import path is outside allowed roots",
+        )
     return service.import_assets(request).to_dict()
 
 

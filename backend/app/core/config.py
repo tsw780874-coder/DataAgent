@@ -26,6 +26,12 @@ class Settings(BaseSettings):
     duckdb_path: str = ":memory:"
     redis_url: str = "redis://localhost:6379/0"
     app_state_database_path: str = str(Path("data") / "dataagent_state.sqlite3")
+    file_import_allowed_roots: str = ",".join(
+        [
+            str(PROJECT_ROOT / "data"),
+            str(PROJECT_ROOT.parent.parent / "Data"),
+        ]
+    )
     deepseek_api_key: str = ""
     groq_api_key: str = ""
     qwen_api_key: str = ""

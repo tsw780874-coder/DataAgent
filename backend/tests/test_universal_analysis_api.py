@@ -339,7 +339,12 @@ def test_universal_analysis_run_api_includes_rag_citations_when_online_search_al
     assert "rag.retrieve" in [step["name"] for step in payload["trace"]["steps"]]
 
 
-def test_universal_analysis_run_api_requires_search_provider_when_online_search_allowed(tmp_path: Path) -> None:
+def test_universal_analysis_run_api_requires_search_provider_when_online_search_allowed(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    monkeypatch.setattr("app.api.v1.universal_analysis._online_search_config", lambda *_: {})
+    monkeypatch.setattr("app.vector_store.milvus_store.MilvusVectorStore.search", lambda *_args, **_kwargs: [])
     client, token = create_client_with_user(tmp_path)
 
     response = client.post(

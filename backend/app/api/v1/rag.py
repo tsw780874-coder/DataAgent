@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.api.v1.auth import get_current_user
+from app.api.dependencies import get_file_whitelist
 from app.auth.schemas import UserRead
 from app.core.config import Settings, get_settings
 from app.rag import (
@@ -14,6 +15,7 @@ from app.rag import (
     SQLiteRagImportHistoryStore,
 )
 from app.vector_store import CollectionName, MilvusConnectionConfig, MilvusVectorStore, build_default_collection_specs
+from app.security.file_whitelist import FilePathWhitelist
 
 router = APIRouter(prefix="/rag", tags=["rag"])
 
@@ -51,8 +53,14 @@ async def import_rag_documents(
     request: RagImportRequest,
     current_user: UserRead = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
+    file_whitelist: FilePathWhitelist = Depends(get_file_whitelist),
 ) -> dict:
     _require_admin(current_user)
+    if not file_whitelist.is_allowed(request.source_path):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="RAG import path is outside allowed roots",
+        )
     collection_name = _rag_collection_name(settings)
     service = RagImportService(
         vector_store=MilvusVectorStore(
